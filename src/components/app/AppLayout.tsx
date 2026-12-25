@@ -9,6 +9,7 @@ import {
   DepositIcon,
   LedgerIcon,
   LogoutIcon,
+  ShieldIcon,
   TradingIcon,
   WithdrawIcon,
 } from './app-icons'
@@ -19,6 +20,7 @@ const LINKS = [
   { to: '/app/trading', label: 'AI trading', Icon: TradingIcon },
   { to: '/app/withdraw', label: 'Withdraw', Icon: WithdrawIcon },
   { to: '/app/transactions', label: 'Transactions', Icon: LedgerIcon },
+  { to: '/app/security', label: 'Security', Icon: ShieldIcon },
 ]
 
 export function AppLayout() {

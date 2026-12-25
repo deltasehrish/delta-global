@@ -29,7 +29,9 @@ export function Login() {
   const location = useLocation()
   useDocumentTitle('Sign in — Delta Global')
 
-  const from = (location.state as { from?: string } | null)?.from ?? '/app'
+  const state = location.state as { from?: string; notice?: string } | null
+  const from = state?.from ?? '/app'
+  const notice = state?.notice
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -100,6 +102,12 @@ export function Login() {
         </>
       }
     >
+      {notice && !alert && (
+        <p className="form-alert" role="status" style={{ borderColor: 'rgba(16, 185, 129, 0.35)', background: 'rgba(16, 185, 129, 0.12)', color: '#6ee7b7' }}>
+          {notice}
+        </p>
+      )}
+
       {alert && (
         <p className="form-alert" role="alert">
           {alert}
@@ -130,6 +138,12 @@ export function Login() {
           onChange={setPassword}
           error={errors.password}
         />
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '-8px' }}>
+          <Link to="/forgot-password" style={{ fontSize: '13px', color: 'var(--accent)', textDecoration: 'none' }}>
+            Forgot password?
+          </Link>
+        </div>
 
         <button className="btn btn-primary btn-lg" type="submit" disabled={busy}>
           {busy && <span className="spinner spinner-sm" aria-hidden="true" />}

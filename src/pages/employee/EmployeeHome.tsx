@@ -14,6 +14,7 @@ import type {
 import { LogoMark } from '../../icons'
 import { LogoutIcon } from '../../components/app/app-icons'
 import { AppPageHead } from '../../components/app/AppPageHead'
+import { SecurityQuestionCard } from '../../components/app/SecurityQuestionCard'
 import { AttendanceCard } from '../../components/employee/AttendanceCard'
 import { AttendanceHistory } from '../../components/employee/AttendanceHistory'
 import { IncentivesTile } from '../../components/employee/IncentivesTile'
@@ -188,6 +189,8 @@ function EmployeeDashboard({ user }: { user: User }) {
           error={history.error}
           todayDate={today.data?.date ?? null}
         />
+
+        <SecurityQuestionCard />
       </main>
     </div>
   )

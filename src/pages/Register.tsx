@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api'
 import { useAuth } from '../lib/auth-context'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { AuthLayout, type AuthPoint } from '../components/AuthLayout'
+import { FALLBACK_SECURITY_QUESTIONS, fetchSecurityQuestions } from '../lib/security-questions'
 import { PasswordField } from '../components/PasswordField'
 
 const ADMIN_URL = import.meta.env.VITE_ADMIN_URL ?? 'http://localhost/login'
@@ -32,6 +33,8 @@ type Fields = {
   mobile_number: string
   password: string
   password_confirmation: string
+  security_question: string
+  security_answer: string
 }
 
 type Errors = Partial<Record<keyof Fields, string>>
@@ -42,6 +45,8 @@ const EMPTY: Fields = {
   mobile_number: '',
   password: '',
   password_confirmation: '',
+  security_question: '',
+  security_answer: '',
 }
 
 /** Mirrors the API's rules so a mistake shows up before a round trip. */
@@ -59,6 +64,10 @@ function validate(fields: Fields): Errors {
   if (fields.password.length < 8) errors.password = 'Use at least 8 characters.'
   if (fields.password !== fields.password_confirmation)
     errors.password_confirmation = 'Both passwords must match.'
+  if (fields.security_question && !fields.security_answer.trim())
+    errors.security_answer = 'Enter an answer for your security question.'
+  if (fields.security_answer.trim() && !fields.security_question)
+    errors.security_question = 'Select a security question.'
 
   return errors
 }
@@ -91,6 +100,11 @@ export function Register() {
   const [errors, setErrors] = useState<Errors>({})
   const [alert, setAlert] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [questions, setQuestions] = useState<string[]>(FALLBACK_SECURITY_QUESTIONS)
+
+  useEffect(() => {
+    void fetchSecurityQuestions().then(setQuestions)
+  }, [])
 
   if (!booting && user) return <Navigate to={from} replace />
 
@@ -250,6 +264,49 @@ export function Register() {
             onChange={(value) => set('password_confirmation', value)}
             error={errors.password_confirmation}
           />
+        </div>
+
+        <div className="field-row">
+          <div className="field">
+            <label htmlFor="security_question">
+              Security question <span className="optional">(recommended)</span>
+            </label>
+            <select
+              id="security_question"
+              name="security_question"
+              value={fields.security_question}
+              aria-invalid={Boolean(errors.security_question)}
+              onChange={(event) => set('security_question', event.target.value)}
+            >
+              <option value="">Select a question…</option>
+              {questions.map((q) => (
+                <option key={q} value={q}>
+                  {q}
+                </option>
+              ))}
+            </select>
+            {errors.security_question && (
+              <p className="field-error">{errors.security_question}</p>
+            )}
+          </div>
+
+          <div className="field">
+            <label htmlFor="security_answer">
+              Security answer <span className="optional">(for password reset)</span>
+            </label>
+            <input
+              id="security_answer"
+              name="security_answer"
+              autoComplete="off"
+              placeholder="Your answer"
+              value={fields.security_answer}
+              aria-invalid={Boolean(errors.security_answer)}
+              onChange={(event) => set('security_answer', event.target.value)}
+            />
+            {errors.security_answer && (
+              <p className="field-error">{errors.security_answer}</p>
+            )}
+          </div>
         </div>
 
         <button className="btn btn-primary btn-lg" type="submit" disabled={busy}>
