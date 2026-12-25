@@ -12,6 +12,7 @@ export type User = {
   email: string
   mobile_number: string
   email_verified_at: string | null
+  has_security_question?: boolean
   created_at: string
   roles: Role[]
   permissions: string[]
