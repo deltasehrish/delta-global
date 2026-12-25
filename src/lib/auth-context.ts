@@ -19,6 +19,8 @@ export type AuthValue = {
     mobile_number: string
     password: string
     password_confirmation: string
+    security_question?: string
+    security_answer?: string
   }) => Promise<SignInResult>
   signOut: () => Promise<void>
 }
